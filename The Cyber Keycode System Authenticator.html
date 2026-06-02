@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Neon Noir // Core Security Node</title>
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+
+    <style>
+        :root {
+            --bg-abyss: #040406;
+            --neon-pink: #ff2a85;
+            --neon-purple: #9a1fec;
+            --emerald-glow: #00ffaa;
+            --glass-deck: rgba(14, 10, 24, 0.8);
+            --border-neon: rgba(154, 31, 236, 0.25);
+            --text-light: #f7f3fc;
+            --text-dim: #4d4361;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'JetBrains Mono', monospace;
+            background-color: var(--bg-abyss);
+            background-image: radial-gradient(circle at 50% 50%, #120924 0%, var(--bg-abyss) 90%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            color: var(--text-light);
+            padding: 20px;
+        }
+
+        /* --- Terminal Matrix Box --- */
+        .security-node {
+            background: var(--glass-deck);
+            border: 1px solid var(--border-neon);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            width: 100%;
+            max-width: 340px;
+            border-radius: 28px;
+            padding: 30px;
+            box-shadow: 0 40px 90px rgba(0, 0, 0, 0.8), 0 0 30px rgba(154, 31, 236, 0.05);
+            text-align: center;
+        }
+
+        header h3 { font-size: 1rem; font-weight: 700; letter-spacing: -0.3px; color: #ffffff; }
+        header p { font-size: 0.6rem; color: var(--text-dim); text-transform: uppercase; margin-top: 2px; }
+
+        /* --- Secure Code Display Bar --- */
+        .display-bar {
+            background: rgba(0, 0, 0, 0.4);
+            border: 1px solid rgba(255, 255, 255, 0.02);
+            border-radius: 14px;
+            padding: 16px;
+            margin: 25px 0 20px 0;
+            font-size: 1.5rem;
+            font-weight: 700;
+            letter-spacing: 4px;
+            height: 60px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            color: var(--neon-pink);
+            text-shadow: 0 0 10px var(--neon-pink);
+            transition: all 0.2s;
+        }
+
+        .display-bar.access-granted {
+            color: var(--emerald-glow);
+            text-shadow: 0 0 15px var(--emerald-glow);
+            border-color: rgba(0, 255, 170, 0.3);
+        }
+
+        .display-bar.access-denied {
+            animation: shakeBreach 0.3s ease;
+        }
+
+        /* --- Keypad Grid Layout --- */
+        .key-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 12px;
+            margin-bottom: 20px;
+        }
+
+        .key-tile {
+            background: rgba(255, 255, 255, 0.01);
+            border: 1px solid rgba(255, 255, 255, 0.03);
+            border-radius: 14px;
+            padding: 16px;
+            font-size: 1.1rem;
+            font-weight: 500;
+            color: #ffffff;
+            cursor: pointer;
+            user-select: none;
+            transition: all 0.1s;
+        }
+
+        .key-tile:hover {
+            border-color: var(--neon-purple);
+            background: rgba(154, 31, 236, 0.05);
+        }
+
+        .key-tile:active {
+            transform: scale(0.95);
+            background: var(--neon-purple);
+            color: #000000;
+        }
+
+        .key-tile.clear-tile { color: var(--neon-pink); }
+        .key-tile.enter-tile { color: var(--neon-purple); }
+
+        /* --- Terminal Live Feed Log --- */
+        .log-feed {
+            font-size: 0.55rem;
+            color: var(--text-dim);
+            text-transform: uppercase;
+            text-align: left;
+            border-top: 1px solid rgba(255, 255, 255, 0.03);
+            padding-top: 15px;
+            height: 35px;
+            overflow: hidden;
+        }
+
+        @keyframes shakeBreach {
+            0%, 100% { transform: translateX(0); }
+            20%, 60% { transform: translateX(-6px); }
+            40%, 80% { transform: translateX(6px); }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="security-node">
+        <header>
+            <h3>Matrix Gate // 015</h3>
+            <p id="status-string">System Authenticator Standby</p>
+        </header>
+
+        <div class="display-bar" id="code-display">****</div>
+
+        <div class="key-grid">
+            <div class="key-tile" onclick="pressKey('1')">1</div>
+            <div class="key-tile" onclick="pressKey('2')">2</div>
+            <div class="key-tile" onclick="pressKey('3')">3</div>
+            <div class="key-tile" onclick="pressKey('4')">4</div>
+            <div class="key-tile" onclick="pressKey('5')">5</div>
+            <div class="key-tile" onclick="pressKey('6')">6</div>
+            <div class="key-tile" onclick="pressKey('7')">7</div>
+            <div class="key-tile" onclick="pressKey('8')">8</div>
+            <div class="key-tile" onclick="pressKey('9')">9</div>
+            <div class="key-tile clear-tile" onclick="clearDisplay()">CLR</div>
+            <div class="key-tile" onclick="pressKey('0')">0</div>
+            <div class="key-tile enter-tile" onclick="verifyPasscode()">RUN</div>
+        </div>
+
+        <div class="log-feed" id="log-feed">> SECURE_STREAMS_ACTIVE...</div>
+    </div>
+
+    <script>
+        const SECURE_KEY = "2026"; // Dynamic structural password criteria
+        let streamBuffer = "";
+
+        const codeDisplay = document.getElementById('code-display');
+        const statusString = document.getElementById('status-string');
+        const logFeed = document.getElementById('log-feed');
+
+        // --- Handle Live Passcode Input ---
+        window.pressKey = function(val) {
+            if (streamBuffer.length >= 4) return;
+            streamBuffer += val;
+            updateDisplay();
+            logFeed.innerText = `> BUFFER_APPEND // DATA_VAL_${val}`;
+        };
+
+        function updateDisplay() {
+            // Fill unused spaces with high-security asterisks
+            codeDisplay.innerText = streamBuffer + "*".repeat(4 - streamBuffer.length);
+        }
+
+        window.clearDisplay = function() {
+            streamBuffer = "";
+            updateDisplay();
+            codeDisplay.className = "display-bar";
+            statusString.innerText = "System Authenticator Standby";
+            logFeed.innerText = "> BUFFER_FLUSHED // READY";
+        };
+
+        // --- Core Verification Processing Matrix ---
+        window.verifyPasscode = function() {
+            if (streamBuffer.length < 4) return;
+
+            if (streamBuffer === SECURE_KEY) {
+                // Success Matrix Configuration
+                codeDisplay.className = "display-bar access-granted";
+                statusString.innerText = "ACCESS_GRANTED // DECRYPTING";
+                statusString.style.color = "var(--emerald-glow)";
+                logFeed.innerText = "> OVERRIDE_TRUE // DECRYPT_STREAM_LOADED";
+            } else {
+                // Breach Failure Matrix Configuration
+                codeDisplay.className = "display-bar access-denied";
+                statusString.innerText = "BREACH_ALERT // ACCESS_DENIED";
+                statusString.style.color = "var(--neon-pink)";
+                logFeed.innerText = "> ERROR_403 // INJECTION_VECTOR_REJECTED";
+                
+                // Clear state automatically after tilt shake terminates
+                setTimeout(() => {
+                    clearDisplay();
+                    statusString.style.color = "";
+                }, 1200);
+            }
+        };
+    </script>
+</body>
+</html>
